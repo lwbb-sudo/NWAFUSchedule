@@ -41,7 +41,50 @@ final class ScheduleStore: ObservableObject {
         return dir.appendingPathComponent("schedule.json")
     }
 
-    init() { load() }
+    init() {
+        if ProcessInfo.processInfo.arguments.contains("-demoData") {
+            loadDemo()
+        } else {
+            load()
+        }
+    }
+
+    /// 演示数据（仅用于截图预览，不写入磁盘）
+    private func loadDemo() {
+        isLoading = true
+        defer { isLoading = false }
+        var s = AppSettings()
+        s.totalWeeks = 18
+        let monday = calendar.mondayOfWeek(Date())
+        s.semesterStart = calendar.date(byAdding: .day, value: -15 * 7, to: monday) ?? monday // 本周为第16周
+        settings = s
+        let all = Array(1...18)
+        let odd = stride(from: 1, through: 17, by: 2).map { $0 }
+        let demo: [(String, String, String, Int, Int, Int, [Int])] = [
+            ("高等数学A2", "教三南403", "张老师", 1, 1, 2, all),
+            ("大学英语2", "教一416", "李老师", 1, 3, 4, all),
+            ("大学物理B1", "教三南202", "王老师", 3, 1, 2, all),
+            ("高等数学A2", "教三南403", "张老师", 3, 3, 4, all),
+            ("高等数学A2", "教三南403", "张老师", 5, 1, 2, all),
+            ("大学物理B1", "教三南202", "王老师", 5, 3, 4, all),
+            ("思想道德与法治", "教一501", "赵老师", 2, 5, 6, all),
+            ("C语言程序设计", "教二615", "陈老师", 4, 5, 6, all),
+            ("形势与政策", "教二207", "周老师", 3, 5, 6, odd),
+            ("线性代数", "教一102", "孙老师", 5, 5, 6, all),
+            ("C语言程序设计", "教二615", "陈老师", 2, 7, 8, all),
+            ("中国近现代史纲要", "教一501", "吴老师", 3, 7, 8, all),
+            ("线性代数", "教一102", "孙老师", 4, 7, 8, all),
+            ("体育2", "北区体育场", "郑老师", 1, 9, 10, all),
+            ("大学生心理健康", "教三北101", "冯老师", 4, 9, 10, Array(1...8)),
+            ("农业概论", "教三南304", "钱老师", 7, 1, 3, Array(1...8)),
+        ]
+        var colorMap: [String: Int] = [:]
+        courses = demo.map { d -> Course in
+            if colorMap[d.0] == nil { colorMap[d.0] = colorMap.count }
+            return Course(name: d.0, teacher: d.2, location: d.1, weekday: d.3,
+                          startSection: d.4, endSection: d.5, weeks: d.6, colorIndex: colorMap[d.0] ?? 0)
+        }
+    }
 
     // MARK: - 持久化
 
@@ -55,6 +98,7 @@ final class ScheduleStore: ObservableObject {
     }
 
     private func persist() {
+        if ProcessInfo.processInfo.arguments.contains("-demoData") { return }
         let snap = Snapshot(courses: courses, settings: settings)
         if let data = try? JSONEncoder().encode(snap) {
             try? data.write(to: fileURL, options: .atomic)

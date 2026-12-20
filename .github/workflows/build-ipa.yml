@@ -47,3 +47,34 @@ jobs:
         with:
           name: NWAFUSchedule-unsigned-ipa
           path: NWAFUSchedule-unsigned.ipa
+
+      - name: Simulator screenshots
+        run: |
+          xcodebuild build \
+            -project NWAFUSchedule.xcodeproj \
+            -scheme NWAFUSchedule \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
+          UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone [0-9]+ Pro \(' | grep -oE '[0-9A-F-]{36}')
+          [ -z "$UDID" ] && UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$UDID" build-sim/Build/Products/Debug-iphonesimulator/NWAFUSchedule.app
+          mkdir -p screenshots
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance $mode
+            xcrun simctl terminate "$UDID" com.example.nwafuschedule || true
+            xcrun simctl launch "$UDID" com.example.nwafuschedule -demoData
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "screenshots/schedule-$mode.png"
+          done
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
