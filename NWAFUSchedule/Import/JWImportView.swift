@@ -18,6 +18,7 @@ struct JWImportView: View {
     @State private var showURLInput = false
     @State private var urlInput = ""
     @State private var working = false
+    @AppStorage("jwTipSeen") private var tipSeen = false
     @State private var tipExpanded = true
 
     var body: some View {
@@ -62,6 +63,8 @@ struct JWImportView: View {
                 }
             }
             .onAppear {
+                if tipSeen { tipExpanded = false }
+                tipSeen = true
                 if web.currentURL.isEmpty { web.load(homeURL) }
             }
             .sheet(isPresented: $showPreview) {
@@ -125,8 +128,8 @@ struct JWImportView: View {
                 if web.canvasMode {
                     Picker("页面宽度", selection: $web.virtualWidth) {
                         Text("1024（字更大）").tag(CGFloat(1024))
-                        Text("1280（推荐）").tag(CGFloat(1280))
-                        Text("1440").tag(CGFloat(1440))
+                        Text("1280").tag(CGFloat(1280))
+                        Text("1440（推荐）").tag(CGFloat(1440))
                         Text("1680（显示更多）").tag(CGFloat(1680))
                     }
                 }

@@ -18,7 +18,7 @@ final class WebController: NSObject, ObservableObject, WKNavigationDelegate, WKU
     @Published var currentURL = ""
     @Published var desktopMode = true
     @Published var canvasMode = true
-    @Published var virtualWidth: CGFloat = 1280
+    @Published var virtualWidth: CGFloat = 1440
 
     private(set) var captured: [CapturedResponse] = []
     private var observations: [NSKeyValueObservation] = []
