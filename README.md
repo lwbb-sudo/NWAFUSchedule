@@ -84,6 +84,12 @@ gradle assembleRelease
 └── .github/workflows/    # 自动编译
 ```
 
+## 贡献者
+
+- **[@lwbb-sudo](https://github.com/lwbb-sudo)** — 项目发起、需求设计、实机测试与维护
+- **Claude**（Anthropic）— iOS 端应用开发、交互设计与 CI 配置
+- **Gemini / Antigravity**（Google DeepMind）— Android 端应用开发、双端功能对齐、签名构建与开源发布
+
 ## 声明
 
 - 本项目为学生个人开发，**不是**西北农林科技大学官方应用，与学校没有任何关系。
