@@ -10,6 +10,7 @@ struct ImportPreviewView: View {
     @State private var selection = 0
     @State private var semesterStart = Date()
     @State private var totalWeeks = 20
+    @State private var enableReminders = true
 
     private var current: [Course] {
         candidates.indices.contains(selection) ? candidates[selection].courses : []
@@ -33,6 +34,7 @@ struct ImportPreviewView: View {
                 Section {
                     DatePicker("第一周周一", selection: $semesterStart, displayedComponents: .date)
                     Stepper("本学期共 \(totalWeeks) 周", value: $totalWeeks, in: 1...30)
+                    Toggle("开启上课前锁屏提醒", isOn: $enableReminders)
                 } header: {
                     Text("学期信息")
                 } footer: {
@@ -89,6 +91,14 @@ struct ImportPreviewView: View {
             return c
         }
         store.importCourses(prepared, replace: replace)
+        if enableReminders {
+            let store = self.store
+            Task {
+                if await ReminderScheduler.requestAuthorization() {
+                    store.settings.remindersEnabled = true
+                }
+            }
+        }
         onFinish()
     }
 }

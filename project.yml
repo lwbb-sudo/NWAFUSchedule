@@ -25,6 +25,10 @@ targets:
           - UIInterfaceOrientationPortrait
         NSAppTransportSecurity:
           NSAllowsArbitraryLoadsInWebContent: true
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.example.nwafuschedule.refresh
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.nwafuschedule

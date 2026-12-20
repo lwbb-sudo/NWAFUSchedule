@@ -108,7 +108,7 @@ struct SettingsView: View {
 
     private var reminderSection: some View {
         Section {
-            Toggle("上课提醒", isOn: Binding(
+            Toggle("上课前锁屏提醒", isOn: Binding(
                 get: { store.settings.remindersEnabled },
                 set: { newValue in
                     if newValue {
@@ -126,6 +126,17 @@ struct SettingsView: View {
             ))
             if store.settings.remindersEnabled {
                 Stepper("提前 \(store.settings.reminderMinutesBefore) 分钟", value: $store.settings.reminderMinutesBefore, in: 5...60, step: 5)
+                Button {
+                    Task {
+                        if await ReminderScheduler.sendTest(store: store) {
+                            message = "5 秒后会收到一条测试通知，现在可以锁屏查看效果。"
+                        } else {
+                            message = "通知权限未开启，请在系统「设置」→「通知」中允许本 App 发送通知。"
+                        }
+                    }
+                } label: {
+                    Label("发送测试通知（5 秒后）", systemImage: "bell.badge")
+                }
             }
             Toggle("作息切换当天提醒", isOn: Binding(
                 get: { store.settings.seasonSwitchNotice },
@@ -137,7 +148,7 @@ struct SettingsView: View {
         } header: {
             Text("通知")
         } footer: {
-            Text("提醒时间会按冬令/夏令作息自动计算。每次打开 App 会刷新未来 7 天的提醒。")
+            Text("每节课开始前推送通知，显示在锁屏和通知中心（课程名、时间、教室）。提醒时间按冬令/夏令作息自动计算，App 会自动排好未来两周的提醒，并在后台续排。\n如锁屏看不到，请到系统「设置」→「通知」→「西农课表」打开「锁定屏幕」显示。")
         }
     }
 

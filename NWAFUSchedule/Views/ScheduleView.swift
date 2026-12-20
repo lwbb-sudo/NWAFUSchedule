@@ -55,6 +55,7 @@ struct ScheduleView: View {
             if !didInit {
                 week = store.clampedCurrentWeek
                 didInit = true
+                if ProcessInfo.processInfo.arguments.contains("-openImport") { showImport = true }
             }
         }
         .sheet(isPresented: $showImport) { JWImportView() }

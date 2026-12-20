@@ -27,7 +27,22 @@ struct JWImportView: View {
                 if web.isLoading {
                     ProgressView(value: web.progress).progressViewStyle(.linear)
                 }
-                WebViewContainer(webView: web.webView)
+                WebViewContainer(webView: web.activeWebView, canvasMode: web.canvasMode, virtualWidth: web.virtualWidth)
+                    .id("\(web.popups.count)-\(web.canvasMode)")
+                    .overlay(alignment: .topTrailing) {
+                        if !web.popups.isEmpty {
+                            Button {
+                                web.closeTopPopup()
+                            } label: {
+                                Label("关闭此窗口", systemImage: "xmark.circle.fill")
+                                    .font(.footnote.weight(.semibold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(.ultraThinMaterial, in: Capsule())
+                            }
+                            .padding(8)
+                        }
+                    }
                 Divider()
                 bottomBar
             }
@@ -84,7 +99,7 @@ struct JWImportView: View {
                 }
             }
             if tipExpanded {
-                Text("① 用学号和统一身份认证密码登录\n② 进入「教务」→「我的课表」（或学生课表查询），选好学期\n③ 课程显示出来后，点右上角「导入」\n密码只在学校网页中输入，App 不会读取或保存。")
+                Text("① 用学号和统一身份认证密码登录\n② 进入「我的本研课表」（或学生课表查询），选好学期\n③ 课程显示出来后，点右上角「导入」\n页面可双指缩放、单指拖动；双指双击可在全览/放大之间切换。\n密码只在学校网页中输入，App 不会读取或保存。")
                     .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -97,13 +112,24 @@ struct JWImportView: View {
 
     private var bottomBar: some View {
         HStack(spacing: 28) {
-            Button { web.webView.goBack() } label: { Image(systemName: "chevron.backward") }
+            Button { web.goBack() } label: { Image(systemName: "chevron.backward") }
                 .disabled(!web.canGoBack)
-            Button { web.webView.goForward() } label: { Image(systemName: "chevron.forward") }
+            Button { web.goForward() } label: { Image(systemName: "chevron.forward") }
                 .disabled(!web.canGoForward)
-            Button { web.webView.reload() } label: { Image(systemName: "arrow.clockwise") }
+            Button { web.reload() } label: { Image(systemName: "arrow.clockwise") }
             Button { web.load(homeURL) } label: { Image(systemName: "house") }
             Menu {
+                Toggle(isOn: Binding(get: { web.canvasMode }, set: { web.setCanvasMode($0) })) {
+                    Label("缩放画布（可拖动、双指缩放）", systemImage: "arrow.up.left.and.arrow.down.right")
+                }
+                if web.canvasMode {
+                    Picker("页面宽度", selection: $web.virtualWidth) {
+                        Text("1024（字更大）").tag(CGFloat(1024))
+                        Text("1280（推荐）").tag(CGFloat(1280))
+                        Text("1440").tag(CGFloat(1440))
+                        Text("1680（显示更多）").tag(CGFloat(1680))
+                    }
+                }
                 Button(web.desktopMode ? "切换为手机版网页" : "切换为电脑版网页") { web.toggleDesktopMode() }
                 Button("打开其他网址…") {
                     urlInput = web.currentURL.isEmpty ? homeURL : web.currentURL

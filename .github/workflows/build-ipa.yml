@@ -72,6 +72,11 @@ jobs:
             sleep 6
             xcrun simctl io "$UDID" screenshot "screenshots/schedule-$mode.png"
           done
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl terminate "$UDID" com.example.nwafuschedule || true
+          xcrun simctl launch "$UDID" com.example.nwafuschedule -demoData -openImport
+          sleep 20
+          xcrun simctl io "$UDID" screenshot "screenshots/import.png"
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
