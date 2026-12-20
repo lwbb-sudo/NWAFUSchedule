@@ -38,6 +38,9 @@ jobs:
 
       - name: Package IPA
         run: |
+          echo "--- App icon check ---"
+          plutil -p build/Build/Products/Release-iphoneos/NWAFUSchedule.app/Info.plist | grep -A6 CFBundleIcons || echo "NO ICON ENTRY"
+          ls build/Build/Products/Release-iphoneos/NWAFUSchedule.app | grep -i appicon || true
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/NWAFUSchedule.app Payload/
           zip -qr NWAFUSchedule-unsigned.ipa Payload
