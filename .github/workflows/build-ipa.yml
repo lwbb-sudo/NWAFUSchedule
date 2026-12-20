@@ -2,6 +2,12 @@
 
 on:
   push:
+    paths-ignore:
+      - 'android/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'LICENSE'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 jobs:
