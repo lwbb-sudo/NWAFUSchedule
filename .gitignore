@@ -1,0 +1,5 @@
+*.xcodeproj/
+NWAFUSchedule/Info.plist
+DerivedData/
+.DS_Store
+xcuserdata/

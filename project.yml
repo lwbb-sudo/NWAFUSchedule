@@ -1,0 +1,50 @@
+name: NWAFUSchedule
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  NWAFUSchedule:
+    type: application
+    platform: iOS
+    sources:
+      - path: NWAFUSchedule
+    info:
+      path: NWAFUSchedule/Info.plist
+      properties:
+        CFBundleDisplayName: 西农课表
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.nwafuschedule
+        TARGETED_DEVICE_FAMILY: "1"
+  NWAFUScheduleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: NWAFUSchedule
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  NWAFUSchedule:
+    build:
+      targets:
+        NWAFUSchedule: all
+        NWAFUScheduleTests: [test]
+    test:
+      targets:
+        - NWAFUScheduleTests
