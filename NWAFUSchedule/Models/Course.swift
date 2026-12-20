@@ -54,19 +54,20 @@ enum WeekFormatter {
 }
 
 enum CoursePalette {
+    // 高饱和度配色（青、紫、草绿、琥珀、橙红、金黄……）
     static let colors: [Color] = [
-        Color(red: 0.36, green: 0.55, blue: 0.95),
-        Color(red: 0.95, green: 0.55, blue: 0.30),
-        Color(red: 0.30, green: 0.72, blue: 0.55),
-        Color(red: 0.85, green: 0.40, blue: 0.55),
-        Color(red: 0.58, green: 0.45, blue: 0.90),
-        Color(red: 0.20, green: 0.68, blue: 0.80),
-        Color(red: 0.90, green: 0.70, blue: 0.20),
-        Color(red: 0.55, green: 0.65, blue: 0.30),
-        Color(red: 0.95, green: 0.42, blue: 0.40),
-        Color(red: 0.40, green: 0.50, blue: 0.70),
-        Color(red: 0.75, green: 0.50, blue: 0.35),
-        Color(red: 0.45, green: 0.75, blue: 0.85),
+        Color(red: 0.00, green: 0.62, blue: 0.70),
+        Color(red: 0.55, green: 0.47, blue: 0.75),
+        Color(red: 0.55, green: 0.74, blue: 0.10),
+        Color(red: 0.85, green: 0.60, blue: 0.10),
+        Color(red: 0.88, green: 0.36, blue: 0.10),
+        Color(red: 0.93, green: 0.76, blue: 0.18),
+        Color(red: 0.86, green: 0.72, blue: 0.48),
+        Color(red: 0.24, green: 0.52, blue: 0.90),
+        Color(red: 0.90, green: 0.35, blue: 0.50),
+        Color(red: 0.15, green: 0.70, blue: 0.45),
+        Color(red: 0.62, green: 0.30, blue: 0.62),
+        Color(red: 0.75, green: 0.55, blue: 0.10),
     ]
     static func color(_ i: Int) -> Color { colors[((i % colors.count) + colors.count) % colors.count] }
 }

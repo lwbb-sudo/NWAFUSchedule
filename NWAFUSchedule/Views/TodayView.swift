@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TodayView: View {
     @EnvironmentObject private var store: ScheduleStore
+    @Environment(\.dismiss) private var dismiss
     @State private var now = Date()
     private let timer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
@@ -48,6 +49,9 @@ struct TodayView: View {
                 }
             }
             .navigationTitle("今日")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
+            }
             .onReceive(timer) { now = $0 }
             .onAppear { now = Date() }
         }

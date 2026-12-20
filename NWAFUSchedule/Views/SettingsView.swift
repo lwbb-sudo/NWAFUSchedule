@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: ScheduleStore
+    @Environment(\.dismiss) private var dismiss
     @State private var showImport = false
     @State private var pasteCandidates: [ImportCandidate] = []
     @State private var showPastePreview = false
@@ -24,6 +25,9 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("设置")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
+            }
             .sheet(isPresented: $showImport) { JWImportView() }
             .sheet(isPresented: $showPastePreview) {
                 ImportPreviewView(candidates: pasteCandidates) { showPastePreview = false }

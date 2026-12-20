@@ -22,13 +22,7 @@ struct NWAFUScheduleApp: App {
 
 struct ContentView: View {
     var body: some View {
-        TabView {
-            ScheduleView()
-                .tabItem { Label("课表", systemImage: "calendar") }
-            TodayView()
-                .tabItem { Label("今日", systemImage: "clock") }
-            SettingsView()
-                .tabItem { Label("设置", systemImage: "gearshape") }
-        }
+        // 单页布局：今日、设置通过底部悬浮栏以弹窗打开
+        ScheduleView()
     }
 }
