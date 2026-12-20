@@ -20,6 +20,13 @@ struct CourseDetailView: View {
                         LabeledContent("冬令作息", value: store.timeRangeText(c, season: .winter))
                         LabeledContent("夏令作息", value: store.timeRangeText(c, season: .summer))
                         LabeledContent("周次", value: c.weeksText)
+                        if let orig = c.originalTimeText {
+                            LabeledContent("已调课", value: "原定 \(orig)")
+                            Button("撤销调课，恢复原时间") {
+                                withAnimation { store.undoAdjustment(c) }
+                                if list.count <= 1 { dismiss() }
+                            }
+                        }
                         NavigationLink("编辑") { CourseEditView(course: c, isNew: false) }
                         Button("删除", role: .destructive) {
                             store.delete(c)
@@ -37,6 +44,9 @@ struct CourseDetailView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                Text("提示：在课表上长按课程块，可拖动到空白时间（老师临时调课时使用）。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             .navigationTitle(list.count > 1 ? "\(list.count) 门课程" : "课程详情")
             .navigationBarTitleDisplayMode(.inline)

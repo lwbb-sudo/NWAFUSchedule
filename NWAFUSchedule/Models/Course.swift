@@ -13,6 +13,19 @@ struct Course: Identifiable, Codable, Hashable {
     var colorIndex: Int = 0
     /// 用户用调色盘自选的颜色（如 "#FF3B30"），为空时使用预设配色
     var customColorHex: String? = nil
+    /// 调课：拆分出来的课程记录来源课程
+    var adjustedFromID: UUID? = nil
+    /// 调课前的原始时间（有值表示这门课被手动调过）
+    var originalWeekday: Int? = nil
+    var originalStart: Int? = nil
+    var originalEnd: Int? = nil
+
+    var isAdjusted: Bool { originalWeekday != nil }
+    var originalTimeText: String? {
+        guard let w = originalWeekday, let s = originalStart else { return nil }
+        let e = originalEnd ?? s
+        return "\(Weekday.name(w)) " + (s == e ? "第\(s)节" : "第\(s)-\(e)节")
+    }
 
     var sectionText: String {
         startSection == endSection ? "第\(startSection)节" : "第\(startSection)-\(endSection)节"

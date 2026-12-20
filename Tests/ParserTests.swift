@@ -69,4 +69,38 @@ final class ParserTests: XCTestCase {
         XCTAssertEqual(NWAFUTimetable.section(5, season: .summer)?.startText, "14:30")
         XCTAssertEqual(NWAFUTimetable.section(1, season: .summer)?.startText, "08:00")
     }
+
+    @MainActor
+    func testMoveThisWeekAndUndo() {
+        let store = ScheduleStore()
+        store.courses = [Course(name: "A", weekday: 1, startSection: 1, endSection: 2, weeks: Array(1...16))]
+        store.move(store.courses[0], week: 5, toWeekday: 3, toStart: 5, scope: .thisWeek)
+        XCTAssertEqual(store.courses.count, 2)
+        guard let moved = store.courses.first(where: { $0.isAdjusted }) else { return XCTFail("no adjusted course") }
+        XCTAssertEqual(moved.weeks, [5])
+        XCTAssertEqual(moved.weekday, 3)
+        XCTAssertEqual(moved.startSection, 5)
+        XCTAssertEqual(moved.endSection, 6)
+        XCTAssertFalse(store.courses.first(where: { !$0.isAdjusted })!.weeks.contains(5))
+        XCTAssertFalse(store.isFree(weekday: 3, start: 5, end: 6, week: 5, excluding: UUID()))
+        XCTAssertTrue(store.isFree(weekday: 1, start: 1, end: 2, week: 5, excluding: UUID()))
+
+        store.undoAdjustment(moved)
+        XCTAssertEqual(store.courses.count, 1)
+        XCTAssertEqual(store.courses[0].weeks, Array(1...16))
+        XCTAssertFalse(store.courses[0].isAdjusted)
+        store.removeAll()
+    }
+
+    @MainActor
+    func testMoveAllWeeks() {
+        let store = ScheduleStore()
+        store.courses = [Course(name: "B", weekday: 2, startSection: 3, endSection: 4, weeks: [1, 2, 3])]
+        store.move(store.courses[0], week: 2, toWeekday: 4, toStart: 7, scope: .allWeeks)
+        XCTAssertEqual(store.courses.count, 1)
+        XCTAssertEqual(store.courses[0].weekday, 4)
+        XCTAssertEqual(store.courses[0].startSection, 7)
+        XCTAssertFalse(store.courses[0].isAdjusted)
+        store.removeAll()
+    }
 }

@@ -84,6 +84,10 @@ final class ScheduleStore: ObservableObject {
             return Course(name: d.0, teacher: d.2, location: d.1, weekday: d.3,
                           startSection: d.4, endSection: d.5, weeks: d.6, colorIndex: colorMap[d.0] ?? 0)
         }
+        // 演示一次临时调课：本周周五 5-6 节的线性代数调到周六 3-4 节
+        if let la = courses.first(where: { $0.name == "线性代数" && $0.weekday == 5 }) {
+            move(la, week: 16, toWeekday: 6, toStart: 3, scope: .thisWeek)
+        }
     }
 
     // MARK: - 持久化
@@ -232,6 +236,88 @@ final class ScheduleStore: ObservableObject {
     }
 
     func delete(_ c: Course) { courses.removeAll { $0.id == c.id } }
+
+    // MARK: - 调课
+
+    enum MoveScope { case thisWeek, fromThisWeek, allWeeks }
+
+    /// 某周某天某几节是否空闲
+    func isFree(weekday: Int, start: Int, end: Int, week: Int, excluding id: UUID) -> Bool {
+        !courses.contains {
+            $0.id != id && $0.weekday == weekday && $0.weeks.contains(week)
+                && $0.startSection <= end && start <= $0.endSection
+        }
+    }
+
+    /// 把课程挪到新的时间。thisWeek / fromThisWeek 会把对应周次拆分成一门「已调课」的课程
+    func move(_ c: Course, week: Int, toWeekday wd: Int, toStart start: Int, scope: MoveScope) {
+        guard let idx = courses.firstIndex(where: { $0.id == c.id }) else { return }
+        var list = courses
+        let source = list[idx]
+        let dur = source.endSection - source.startSection
+
+        func place(_ x: inout Course) {
+            if x.originalWeekday == nil && scope != .allWeeks {
+                x.originalWeekday = x.weekday
+                x.originalStart = x.startSection
+                x.originalEnd = x.endSection
+            }
+            x.weekday = wd
+            x.startSection = start
+            x.endSection = start + dur
+            // 挪回原位置 = 取消调课标记
+            if x.originalWeekday == x.weekday && x.originalStart == x.startSection {
+                x.originalWeekday = nil
+                x.originalStart = nil
+                x.originalEnd = nil
+            }
+        }
+
+        let moved: [Int]
+        switch scope {
+        case .allWeeks: moved = source.weeks
+        case .thisWeek: moved = source.weeks.contains(week) ? [week] : []
+        case .fromThisWeek: moved = source.weeks.filter { $0 >= week }
+        }
+        guard !moved.isEmpty else { return }
+        let remaining = source.weeks.filter { !moved.contains($0) }
+
+        if remaining.isEmpty {
+            var x = source
+            place(&x)
+            list[idx] = x
+        } else {
+            list[idx].weeks = remaining
+            var copy = source
+            copy.id = UUID()
+            copy.weeks = moved
+            if copy.adjustedFromID == nil && !copy.isAdjusted { copy.adjustedFromID = source.id }
+            place(&copy)
+            list.append(copy)
+        }
+        courses = consolidate(list)
+    }
+
+    /// 撤销调课，回到原来的时间
+    func undoAdjustment(_ c: Course) {
+        guard let w = c.originalWeekday, let s = c.originalStart else { return }
+        move(c, week: 0, toWeekday: w, toStart: s, scope: .allWeeks)
+    }
+
+    /// 已回到原位置的拆分课程，合并回来源课程
+    private func consolidate(_ list: [Course]) -> [Course] {
+        var result = list
+        for x in list where x.adjustedFromID != nil && !x.isAdjusted {
+            if let si = result.firstIndex(where: {
+                $0.id == x.adjustedFromID && $0.weekday == x.weekday
+                    && $0.startSection == x.startSection && $0.endSection == x.endSection
+            }) {
+                result[si].weeks = Array(Set(result[si].weeks + x.weeks)).sorted()
+                result.removeAll { $0.id == x.id }
+            }
+        }
+        return result
+    }
 
     func removeAll() { courses.removeAll() }
 
