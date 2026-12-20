@@ -68,7 +68,9 @@ struct JWImportView: View {
                 if web.currentURL.isEmpty { web.load(homeURL) }
             }
             .sheet(isPresented: $showPreview) {
-                ImportPreviewView(candidates: candidates) { dismiss() }
+                ImportPreviewView(candidates: candidates,
+                                  initialStart: store.settings.semesterStart,
+                                  initialWeeks: store.settings.totalWeeks) { dismiss() }
             }
             .alert("没有识别到课表", isPresented: $showFailure) {
                 Button("复制调试数据") { UIPasteboard.general.string = debugDump }

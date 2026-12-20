@@ -10,6 +10,7 @@ struct NWAFUScheduleApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
+                .environment(\.locale, Locale(identifier: "zh_CN")) // 日期选择器显示中文
         }
         .onChange(of: scenePhase) { phase in
             switch phase {

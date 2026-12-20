@@ -82,21 +82,39 @@ struct CourseEditView: View {
             } header: {
                 Text("上课周次：\(draft.weeksText)")
             }
-            Section("颜色") {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
+            Section {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 12) {
                     ForEach(CoursePalette.colors.indices, id: \.self) { i in
                         Circle()
                             .fill(CoursePalette.color(i))
-                            .frame(width: 30, height: 30)
+                            .frame(width: 32, height: 32)
                             .overlay {
-                                if draft.colorIndex % CoursePalette.colors.count == i {
+                                if draft.customColorHex == nil && draft.colorIndex % CoursePalette.colors.count == i {
                                     Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
                                 }
                             }
-                            .onTapGesture { draft.colorIndex = i }
+                            .onTapGesture {
+                                draft.colorIndex = i
+                                draft.customColorHex = nil
+                            }
                     }
                 }
                 .padding(.vertical, 4)
+                ColorPicker(selection: Binding(
+                    get: { draft.color },
+                    set: { draft.customColorHex = $0.hexString }
+                ), supportsOpacity: false) {
+                    HStack {
+                        Text("调色盘自选颜色")
+                        if draft.customColorHex != nil {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(draft.color)
+                        }
+                    }
+                }
+            } header: {
+                Text("颜色")
+            } footer: {
+                Text("保存后，同名课程会使用同一个颜色。")
             }
         }
         .onChange(of: draft.startSection) { v in
@@ -115,6 +133,7 @@ struct CourseEditView: View {
                 Button("保存") {
                     draft.name = draft.name.trimmingCharacters(in: .whitespaces)
                     store.upsert(draft)
+                    store.applyColor(from: draft)
                     dismiss()
                 }
                 .disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty || draft.weeks.isEmpty)

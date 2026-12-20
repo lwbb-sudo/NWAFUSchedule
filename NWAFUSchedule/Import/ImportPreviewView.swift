@@ -8,9 +8,16 @@ struct ImportPreviewView: View {
     var onFinish: () -> Void
 
     @State private var selection = 0
-    @State private var semesterStart = Date()
-    @State private var totalWeeks = 20
+    @State private var semesterStart: Date
+    @State private var totalWeeks: Int
     @State private var enableReminders = true
+
+    init(candidates: [ImportCandidate], initialStart: Date, initialWeeks: Int, onFinish: @escaping () -> Void) {
+        self.candidates = candidates
+        self.onFinish = onFinish
+        _semesterStart = State(initialValue: initialStart)
+        _totalWeeks = State(initialValue: initialWeeks)
+    }
 
     private var current: [Course] {
         candidates.indices.contains(selection) ? candidates[selection].courses : []
@@ -32,13 +39,13 @@ struct ImportPreviewView: View {
                 }
 
                 Section {
-                    DatePicker("第一周周一", selection: $semesterStart, displayedComponents: .date)
+                    WeekCalibrator(semesterStart: $semesterStart, maxWeeks: 30)
                     Stepper("本学期共 \(totalWeeks) 周", value: $totalWeeks, in: 1...30)
                     Toggle("开启上课前锁屏提醒", isOn: $enableReminders)
                 } header: {
-                    Text("学期信息")
+                    Text("学期与周次")
                 } footer: {
-                    Text("教务课表不包含开学日期，请按校历确认第一周的日期（选当周任意一天即可）。")
+                    Text("教务课表不包含开学日期，请按校历校准：例如 第16周、星期一、12月21日。")
                 }
 
                 Section("共 \(current.count) 条上课安排") {
@@ -70,10 +77,6 @@ struct ImportPreviewView: View {
                     }
                     .disabled(current.isEmpty)
                 }
-            }
-            .onAppear {
-                semesterStart = store.settings.semesterStart
-                totalWeeks = store.settings.totalWeeks
             }
         }
     }

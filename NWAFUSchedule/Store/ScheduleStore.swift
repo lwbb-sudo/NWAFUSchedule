@@ -259,6 +259,28 @@ final class ScheduleStore: ObservableObject {
         settings.semesterStart = calendar.date(byAdding: .day, value: -(n - 1) * 7, to: monday) ?? monday
     }
 
+    /// 同名课程统一使用这门课的颜色
+    func applyColor(from c: Course) {
+        var list = courses
+        for i in list.indices where list[i].name == c.name {
+            list[i].colorIndex = c.colorIndex
+            list[i].customColorHex = c.customColorHex
+        }
+        courses = list
+    }
+
+    /// 按课程重新分配预设配色（清除自选颜色）
+    func reassignColors() {
+        var map: [String: Int] = [:]
+        var list = courses
+        for i in list.indices {
+            if map[list[i].name] == nil { map[list[i].name] = map.count }
+            list[i].colorIndex = map[list[i].name] ?? 0
+            list[i].customColorHex = nil
+        }
+        courses = list
+    }
+
     func exportJSON() -> String {
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]

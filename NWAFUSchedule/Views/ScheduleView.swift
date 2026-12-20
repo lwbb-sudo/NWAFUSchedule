@@ -56,6 +56,7 @@ struct ScheduleView: View {
                 week = store.clampedCurrentWeek
                 didInit = true
                 if ProcessInfo.processInfo.arguments.contains("-openImport") { showImport = true }
+                if ProcessInfo.processInfo.arguments.contains("-openSettings") { showSettings = true }
             }
         }
         .sheet(isPresented: $showImport) { JWImportView() }
@@ -220,7 +221,9 @@ struct ScheduleGrid: View {
                 }
                 ForEach(blocks) { b in
                     if let col = days.firstIndex(of: b.course.weekday) {
-                        CourseBlockView(block: b)
+                        CourseBlockView(block: b,
+                                        fontSize: CGFloat(store.settings.courseFontSize),
+                                        otherWeekOpacity: store.settings.otherWeekOpacity)
                             .frame(width: colW - gap, height: CGFloat(b.end - b.start + 1) * rowH - gap)
                             .offset(x: timeW + CGFloat(col) * colW + gap / 2,
                                     y: CGFloat(b.start - 1) * rowH + gap / 2)
@@ -236,31 +239,46 @@ struct ScheduleGrid: View {
 
 // MARK: - 课程块
 
+/// 教室放最上面；字号固定，放不下的内容直接省略（点进详情查看）
 struct CourseBlockView: View {
     let block: CourseBlock
+    var fontSize: CGFloat = 13
+    var otherWeekOpacity: Double = 0.35
 
     var body: some View {
         let c = block.course
         let active = block.isCurrentWeek
-        let text = c.location.isEmpty ? c.name : "\(c.name)@\(c.location)"
-        VStack(spacing: 2) {
-            if !active {
-                Text("非本周").font(.system(size: 9, weight: .semibold))
+        let alpha = active ? 1.0 : otherWeekOpacity
+        // 非本周且颜色较淡时，文字改用课程色，保证看得清
+        let textColor: Color = alpha >= 0.6 ? .white : c.color
+        VStack(spacing: 3) {
+            if !c.location.isEmpty {
+                Text(c.location)
+                    .font(.system(size: fontSize, weight: .bold))
+                    .lineLimit(3)
+                    .layoutPriority(2)
             }
-            Text(text)
-                .font(.system(size: 11, weight: .semibold))
-                .multilineTextAlignment(.center)
-                .lineSpacing(1)
-                .minimumScaleFactor(0.8)
+            Text(c.name)
+                .font(.system(size: fontSize, weight: .medium))
+                .layoutPriority(0)
+            if !active {
+                Text("非本周")
+                    .font(.system(size: max(9, fontSize - 3), weight: .semibold))
+                    .lineLimit(1)
+                    .layoutPriority(1)
+            }
         }
-        .foregroundStyle(active ? Color.white : Color.secondary)
+        .multilineTextAlignment(.center)
+        .truncationMode(.tail)
+        .foregroundStyle(textColor)
         .padding(.horizontal, 3)
-        .padding(.vertical, 5)
+        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(active ? c.color : Color(.tertiarySystemFill))
+                .fill(c.color.opacity(alpha))
         )
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if block.all.count > 1 {
                 Text("\(block.all.count)")

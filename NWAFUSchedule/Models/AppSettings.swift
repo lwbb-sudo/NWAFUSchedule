@@ -14,6 +14,10 @@ struct AppSettings: Codable, Equatable {
     var remindersEnabled: Bool = false
     var reminderMinutesBefore: Int = 15
     var seasonSwitchNotice: Bool = true
+    /// 课程块字号
+    var courseFontSize: Double = 13
+    /// 非本周课程的颜色不透明度
+    var otherWeekOpacity: Double = 0.35
 
     init() {}
 
@@ -33,6 +37,8 @@ struct AppSettings: Codable, Equatable {
         remindersEnabled = try c.decodeIfPresent(Bool.self, forKey: .remindersEnabled) ?? d.remindersEnabled
         reminderMinutesBefore = try c.decodeIfPresent(Int.self, forKey: .reminderMinutesBefore) ?? d.reminderMinutesBefore
         seasonSwitchNotice = try c.decodeIfPresent(Bool.self, forKey: .seasonSwitchNotice) ?? d.seasonSwitchNotice
+        courseFontSize = try c.decodeIfPresent(Double.self, forKey: .courseFontSize) ?? d.courseFontSize
+        otherWeekOpacity = try c.decodeIfPresent(Double.self, forKey: .otherWeekOpacity) ?? d.otherWeekOpacity
     }
 
     static let defaults = AppSettings()

@@ -30,7 +30,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showImport) { JWImportView() }
             .sheet(isPresented: $showPastePreview) {
-                ImportPreviewView(candidates: pasteCandidates) { showPastePreview = false }
+                ImportPreviewView(candidates: pasteCandidates,
+                                  initialStart: store.settings.semesterStart,
+                                  initialWeeks: store.settings.totalWeeks) { showPastePreview = false }
             }
             .alert("提示", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("好", role: .cancel) {}
@@ -47,21 +49,15 @@ struct SettingsView: View {
 
     private var semesterSection: some View {
         Section {
-            DatePicker("第一周周一", selection: Binding(
+            WeekCalibrator(semesterStart: Binding(
                 get: { store.settings.semesterStart },
                 set: { store.settings.semesterStart = store.calendar.mondayOfWeek($0) }
-            ), displayedComponents: .date)
-            Picker("当前是第几周", selection: Binding(
-                get: { store.clampedCurrentWeek },
-                set: { store.setCurrentWeek($0) }
-            )) {
-                ForEach(1...max(1, store.settings.totalWeeks), id: \.self) { Text("第\($0)周").tag($0) }
-            }
+            ), maxWeeks: max(store.settings.totalWeeks, 30))
             Stepper("学期总周数：\(store.settings.totalWeeks)", value: $store.settings.totalWeeks, in: 1...30)
         } header: {
-            Text("学期")
+            Text("学期与周次")
         } footer: {
-            Text("两种方式任选其一：选择第一周的日期，或直接指定今天是第几周。")
+            Text("按校历填写任意一天即可，例如：第16周、星期一、12月21日。改日期时星期会自动跟着变。")
         }
     }
 
@@ -98,9 +94,43 @@ struct SettingsView: View {
     // MARK: - 显示
 
     private var displaySection: some View {
-        Section("显示") {
+        Section {
             Toggle("显示周六、周日", isOn: $store.settings.showWeekend)
-            Toggle("显示非本周课程（灰色）", isOn: $store.settings.showOtherWeekCourses)
+            Toggle("显示非本周课程", isOn: $store.settings.showOtherWeekCourses)
+            if store.settings.showOtherWeekCourses {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("非本周课程不透明度：\(Int(store.settings.otherWeekOpacity * 100))%")
+                    Slider(value: $store.settings.otherWeekOpacity, in: 0.1...0.9, step: 0.05)
+                }
+            }
+            Stepper("课程字号：\(Int(store.settings.courseFontSize))", value: $store.settings.courseFontSize, in: 10...18, step: 1)
+            HStack(spacing: 20) {
+                Spacer()
+                previewBlock(active: true)
+                previewBlock(active: false)
+                Spacer()
+            }
+            .padding(.vertical, 4)
+            Button("重新分配课程配色") { store.reassignColors() }
+        } header: {
+            Text("显示")
+        } footer: {
+            Text("课程块里教室显示在最上面，放不下的文字会省略，点开课程可查看完整信息。单门课的颜色可在课程编辑页用调色盘自选。")
+        }
+    }
+
+    private static let previewCourse = Course(name: "高等数学A2", location: "教三南403", weekday: 1,
+                                              startSection: 1, endSection: 2, weeks: [1], colorIndex: 0)
+
+    private func previewBlock(active: Bool) -> some View {
+        VStack(spacing: 4) {
+            CourseBlockView(
+                block: CourseBlock(id: active ? "p1" : "p2", course: Self.previewCourse, start: 1, end: 2,
+                                   isCurrentWeek: active, all: [Self.previewCourse]),
+                fontSize: CGFloat(store.settings.courseFontSize),
+                otherWeekOpacity: store.settings.otherWeekOpacity)
+                .frame(width: 52, height: 2 * GridMetrics.rowHeight - GridMetrics.blockGap)
+            Text(active ? "本周" : "非本周").font(.caption2).foregroundStyle(.secondary)
         }
     }
 
